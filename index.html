@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeekBrain AI — Hệ Thống Suy Luận Nội Bộ</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <!-- CSS / Libraries -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#F5F0E8',
+            cream:     '#FAF7F2',
+            ink:       '#1A1208',
+            lacquer:   '#8B1A1A',
+            gold:      '#C4952A',
+            bronze:    '#7A5C2E',
+            stone:     '#D4C9B5',
+            ash:       '#8C8070',
+            charcoal:  '#2E2318',
+          },
+          fontFamily: {
+            display: ['Cormorant Garamond', 'Georgia', 'serif'],
+            body:    ['Be Vietnam Pro', 'Helvetica Neue', 'sans-serif'],
+          },
+          borderRadius: {
+            xs: '2px',
+            sm: '3px',
+            md: '6px',
+          },
+          transitionTimingFunction: {
+            'ease-out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style type="text/css">
+    /* Custom Scrollbar for premium feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--parchment);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4C9B5;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8C8070;
+    }
+    
+    /* Smooth Transitions */
+    .fade-in {
+      animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section label line decoration */
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 32px;
+      height: 1px;
+      background-color: #C4952A;
+      margin-right: 12px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-parchment text-ink font-body h-screen flex flex-col antialiased overflow-hidden">
+
+  <!-- Header -->
+  <header class="bg-cream border-b border-stone py-4 px-6 md:px-12 flex justify-between items-center flex-shrink-0 transition-all duration-300">
+    <div class="header-left">
+      <span class="text-[11px] font-semibold tracking-[0.2em] text-gold uppercase block mb-1">HỆ THỐNG GIÁM SÁT TRÍ TUỆ</span>
+      <h1 class="font-display text-3xl md:text-4xl font-light tracking-tight text-charcoal">GeekBrain <span class="italic font-normal text-bronze">AI</span></h1>
+    </div>
+    <div class="flex items-center gap-4">
+      <div id="monitoring-status" class="flex items-center gap-2 px-3 py-1 bg-parchment border border-stone rounded-sm">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-gold"></span>
+        </span>
+        <span class="text-xs font-semibold tracking-wider text-ash uppercase">API: ONLINE</span>
+      </div>
+      <button onclick="clearHistory()" class="text-xs uppercase tracking-widest font-semibold border border-stone text-ash hover:text-ink hover:border-bronze px-4 py-2 rounded-sm transition-all duration-300">
+        Xóa Lịch Sử
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Grid Content -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 py-4 md:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 min-h-0 overflow-hidden">
+    
+    <!-- Left Panel: Instruction & Presets (3 cols) -->
+    <section class="lg:col-span-3 bg-cream border border-stone rounded-sm p-5 flex flex-col min-h-0 overflow-hidden">
+      <div class="mb-4 flex-shrink-0">
+        <span class="section-title text-[11px] font-semibold tracking-[0.15em] text-gold uppercase block mb-1">QUY CHẾ TRUY VẤN</span>
+        <h2 class="font-display text-2xl text-charcoal font-semibold mb-2">Thư Viện Câu Hỏi</h2>
+        <p class="text-xs text-ash leading-relaxed">
+          Chọn một câu hỏi mẫu bên dưới để gửi yêu cầu suy luận tự động tới RAG và cơ sở dữ liệu.
+        </p>
+      </div>
+
+      <!-- Presets Scroll Area -->
+      <div class="flex-1 overflow-y-auto space-y-4 pr-1 mb-4">
+        <div class="bg-parchment/40 p-3 border border-stone/50 rounded-sm mb-2">
+          <span class="text-[10px] font-bold text-gold uppercase tracking-widest block mb-1">💡 TỰ NHẬP CÂU HỎI</span>
+          <p class="text-[11px] text-ash leading-relaxed">
+            Hệ thống hỗ trợ <strong>nhập tay trực tiếp</strong> bất kỳ câu hỏi nào bằng cả tiếng Anh hoặc tiếng Việt ở ô chat bên phải. Dưới đây là một số gợi ý:
+          </p>
+        </div>
+
+        <!-- Level 1 -->
+        <div class="space-y-2">
+          <span class="text-[10px] font-bold text-gold uppercase tracking-widest block border-b border-stone/30 pb-1">Cấp 1: RAG Tĩnh</span>
+          <button onclick="usePreset('Who leads Team Platform and what services do they own?')" class="w-full text-left p-2 rounded-sm border border-stone/50 bg-parchment/30 hover:bg-parchment hover:border-bronze transition-all duration-300 text-xs">
+            🇬🇧 Who leads Team Platform?
+          </button>
+          <button onclick="usePreset('Ai quản lý Team Platform và họ sở hữu những dịch vụ nào?')" class="w-full text-left p-2 rounded-sm border border-stone/50 bg-parchment/30 hover:bg-parchment hover:border-bronze transition-all duration-300 text-xs">
+            🇻🇳 Ai quản lý nhóm Platform?
+          </button>
+        </div>
+
+        <!-- Level 2 -->
+        <div class="space-y-2">
+          <span class="text-[10px] font-bold text-gold uppercase tracking-widest block border-b border-stone/30 pb-1">Cấp 2: Xử Lý Mâu Thuẫn</span>
+          <button onclick="usePreset('What is GeekBrain\'s API rate limit for PaymentGW?')" class="w-full text-left p-2 rounded-sm border border-stone/50 bg-parchment/30 hover:bg-parchment hover:border-bronze transition-all duration-300 text-xs">
+            🇬🇧 Rate limit for PaymentGW?
+          </button>
+          <button onclick="usePreset('Giới hạn rate limit API của PaymentGW là bao nhiêu?')" class="w-full text-left p-2 rounded-sm border border-stone/50 bg-parchment/30 hover:bg-parchment hover:border-bronze transition-all duration-300 text-xs">
+            🇻🇳 Rate limit của PaymentGW?
+          </button>
+        </div>
+
+        <!-- Level 3 -->
+        <div class="space-y-2">
+          <span class="text-[10px] font-bold text-gold uppercase tracking-widest block border-b border-stone/30 pb-1">Cấp 3: SQL &amp; Live API</span>
+          <button onclick="usePreset('Is NotificationSvc currently meeting its SLA targets?')" class="w-full text-left p-2 rounded-sm border border-stone/50 bg-parchment/30 hover:bg-parchment hover:border-bronze transition-all duration-300 text-xs">
+            🇬🇧 NotificationSvc SLA status?
+          </button>
+          <button onclick="usePreset('NotificationSvc hiện tại có đạt mục tiêu SLA không?')" class="w-full text-left p-2 rounded-sm border border-stone/50 bg-parchment/30 hover:bg-parchment hover:border-bronze transition-all duration-300 text-xs">
+            🇻🇳 NotificationSvc đạt SLA không?
+          </button>
+        </div>
+
+        <!-- Level 4 -->
+        <div class="space-y-2">
+          <span class="text-[10px] font-bold text-gold uppercase tracking-widest block border-b border-stone/30 pb-1">Cấp 4: Hội Thoại Liên Tục</span>
+          <div class="p-2 bg-parchment/20 border border-stone/40 rounded-xs space-y-1.5">
+            <p class="text-[10px] text-ash italic leading-normal">Hỏi theo thứ tự để thử Memory:</p>
+            <button onclick="usePreset('Which service had the highest infrastructure cost in March 2026?')" class="w-full text-left p-1.5 bg-cream border border-stone/30 hover:border-bronze rounded-xs text-[11px] font-medium transition-all duration-300">
+              1. Dịch vụ nào chi phí hạ tầng cao nhất tháng 3/2026?
+            </button>
+            <button onclick="usePreset('Tại sao chi phí của nó lại tăng vọt trong tháng đó?')" class="w-full text-left p-1.5 bg-cream border border-stone/30 hover:border-bronze rounded-xs text-[11px] font-medium transition-all duration-300">
+              2. Tại sao chi phí tăng vọt trong tháng đó?
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-stone/40 text-center text-xs text-ash flex-shrink-0">
+        GeekBrain Internal System &copy; 2026
+      </div>
+    </section>
+
+    <!-- Center Panel: Chat Interface (5 cols) -->
+    <section class="lg:col-span-5 bg-cream border border-stone rounded-sm p-4 flex flex-col min-h-0 overflow-hidden">
+      <!-- Chat Header -->
+      <div class="pb-3 border-b border-stone/50 flex justify-between items-center flex-shrink-0">
+        <div>
+          <span class="text-[11px] font-semibold tracking-[0.1em] text-gold uppercase block">HỘI THOẠI HỆ THỐNG</span>
+          <h2 class="font-display text-xl text-charcoal font-semibold">Tương tác trực tiếp</h2>
+        </div>
+        <div class="text-xs text-ash" id="chat-count">0 tin nhắn</div>
+      </div>
+
+      <!-- Messages Area (Scrolls) -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto py-4 space-y-4 pr-1 min-h-0">
+        <!-- Welcoming Editorial Card -->
+        <div class="bg-parchment/50 border border-stone/50 rounded-sm p-5 text-center max-w-sm mx-auto my-6 fade-in">
+          <span class="text-gold text-lg block mb-2">✦</span>
+          <h3 class="font-display text-xl font-semibold mb-2">Hệ Thống Trợ Lý GeekBrain</h3>
+          <p class="text-xs text-ash leading-relaxed">
+            Nhập câu hỏi bằng tiếng Anh hoặc tiếng Việt vào ô bên dưới. Trợ lý sẽ tự động trả lời bằng cùng ngôn ngữ.
+          </p>
+        </div>
+      </div>
+
+      <!-- Typing Indicator -->
+      <div id="typing-indicator" class="hidden pb-2 pl-2 text-xs text-ash italic flex items-center gap-2 flex-shrink-0">
+        <span class="relative flex h-1.5 w-1.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-gold"></span>
+        </span>
+        Trợ lý đang suy luận...
+      </div>
+
+      <!-- Input Area (Always Fixed at bottom) -->
+      <div class="pt-3 border-t border-stone/50 flex gap-2 flex-shrink-0 bg-cream">
+        <input type="text" id="chat-input" placeholder="Nhập câu hỏi của bạn tại đây..." autocomplete="off"
+               class="flex-1 bg-parchment border-b border-stone focus:border-bronze outline-none px-3 py-3 text-sm font-body transition-colors duration-300"
+               onkeydown="if(event.key === 'Enter') sendMessage()" />
+        <button onclick="sendMessage()" id="send-btn" class="bg-lacquer hover:bg-[#731616] text-cream px-6 py-2 rounded-sm font-body text-xs uppercase tracking-widest font-semibold transition-all duration-300 hover:-translate-y-[1px] active:scale-[0.97]">
+          Gửi
+        </button>
+      </div>
+    </section>
+
+    <!-- Right Panel: Live System Dashboard (4 cols) -->
+    <section class="lg:col-span-4 bg-cream border border-stone rounded-sm p-4 flex flex-col min-h-0 overflow-hidden">
+      <div class="pb-3 border-b border-stone/50 flex justify-between items-center mb-4 flex-shrink-0">
+        <div>
+          <span class="text-[11px] font-semibold tracking-[0.1em] text-gold uppercase block">DỮ LIỆU THỜI GIAN THỰC</span>
+          <h2 class="font-display text-xl text-charcoal font-semibold">Giám Sát Dịch Vụ</h2>
+        </div>
+        <button onclick="pollServices()" class="text-xs uppercase tracking-wider text-bronze hover:text-lacquer font-semibold flex items-center gap-1 transition-all duration-300">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 inline"></i> Làm mới
+        </button>
+      </div>
+
+      <!-- Live Service Cards Container (Scrolls) -->
+      <div id="services-container" class="flex-1 overflow-y-auto space-y-4 pr-1 min-h-0">
+        <div class="text-center py-8 text-ash text-sm">
+          <div class="animate-spin inline-block w-5 h-5 border-2 border-stone border-t-gold rounded-full mb-2"></div>
+          <p>Đang tải trạng thái dịch vụ...</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Notification Toasts -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- JS Logic -->
+  <script type="text/javascript">
+    const API_BASE = "http://127.0.0.1:5000";
+    let chatHistory = [];
+
+    // Helper: Escape HTML
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Initialize lucide
+    lucide.createIcons();
+
+    // Show Toast
+    function showToast(message, isError = false) {
+      const toast = document.createElement('div');
+      toast.className = `p-3 rounded-sm text-xs font-semibold uppercase tracking-wider shadow-md pointer-events-auto transition-all duration-500 transform translate-y-5 opacity-0 ${isError ? 'bg-lacquer text-cream border-l-4 border-gold' : 'bg-cream text-ink border-l-4 border-gold border border-stone'}`;
+      toast.textContent = message;
+      document.getElementById('toast-container').appendChild(toast);
+      
+      // Trigger show
+      setTimeout(() => {
+        toast.classList.remove('translate-y-5', 'opacity-0');
+      }, 50);
+
+      // Trigger hide & remove
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-5px]');
+        setTimeout(() => toast.remove(), 500);
+      }, 3500);
+    }
+
+    // Set preset question
+    function usePreset(question) {
+      document.getElementById('chat-input').value = question;
+      sendMessage();
+    }
+
+    // Send Message
+    async function sendMessage() {
+      const inputEl = document.getElementById('chat-input');
+      const query = inputEl.value.trim();
+      if (!query) return;
+
+      inputEl.value = '';
+      inputEl.disabled = true;
+      document.getElementById('send-btn').disabled = true;
+
+      // Add user message to UI
+      appendMessage('user', query);
+
+      // Show typing indicator
+      document.getElementById('typing-indicator').classList.remove('hidden');
+      const messagesContainer = document.getElementById('chat-messages');
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+      try {
+        const response = await fetch(`${API_BASE}/api/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: query,
+            history: chatHistory
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`Lỗi máy chủ: ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        // Hide typing indicator
+        document.getElementById('typing-indicator').classList.add('hidden');
+
+        // Add assistant message to UI
+        appendMessage('assistant', data.answer, data.logs);
+        
+        // Update local history
+        chatHistory = data.history;
+        document.getElementById('chat-count').textContent = `${Math.ceil(chatHistory.length / 2)} lượt hội thoại`;
+
+      } catch (err) {
+        document.getElementById('typing-indicator').classList.add('hidden');
+        appendMessage('assistant', `⚠️ **Lỗi:** Không thể gửi câu hỏi tới trợ lý. Hãy đảm bảo API Backend của bạn đang chạy ở cổng 5000.\n\nChi tiết: *${err.message}*`);
+        showToast('Kết nối thất bại!', true);
+      } finally {
+        inputEl.disabled = false;
+        document.getElementById('send-btn').disabled = false;
+        inputEl.focus();
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+    }
+
+    // Append Message to HTML
+    function appendMessage(role, content, logs = []) {
+      const messagesContainer = document.getElementById('chat-messages');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `flex flex-col space-y-1 fade-in max-w-[85%] ${role === 'user' ? 'self-end ml-auto' : 'self-start mr-auto'}`;
+
+      const nameLabel = document.createElement('span');
+      nameLabel.className = 'text-[9px] font-semibold uppercase tracking-widest text-ash';
+      nameLabel.textContent = role === 'user' ? 'YOU' : 'GEEKBRAIN SYSTEM';
+
+      const bubbleDiv = document.createElement('div');
+      
+      if (role === 'user') {
+        bubbleDiv.className = 'bg-lacquer text-cream px-4 py-3 rounded-sm text-sm border border-lacquer shadow-sm leading-relaxed';
+        bubbleDiv.textContent = content;
+      } else {
+        bubbleDiv.className = 'bg-cream text-ink px-4 py-3 rounded-sm text-sm border border-stone shadow-sm leading-relaxed';
+        
+        // Parse markdown safely
+        try {
+          const rawHtml = marked.parse(content);
+          bubbleDiv.innerHTML = rawHtml;
+        } catch(e) {
+          bubbleDiv.innerText = content;
+        }
+        
+        // Process code blocks for highlight
+        bubbleDiv.querySelectorAll('pre code').forEach((el) => {
+          hljs.highlightElement(el);
+        });
+
+        // Add logs if available
+        if (logs && logs.length > 0) {
+          const logAccordion = document.createElement('details');
+          logAccordion.className = 'mt-3 border-t border-stone/40 pt-2 text-[11px] text-ash cursor-pointer outline-none';
+          
+          const summary = document.createElement('summary');
+          summary.className = 'font-semibold hover:text-ink select-none tracking-wide uppercase';
+          summary.textContent = `Xem Nhật Ký Suy Luận (${logs.length} Tool Call)`;
+          logAccordion.appendChild(summary);
+
+          const logContent = document.createElement('div');
+          logContent.className = 'mt-2 p-2 bg-parchment border border-stone/50 rounded-sm space-y-2 overflow-x-auto font-mono text-[10px] leading-relaxed';
+          
+          logs.forEach((logItem, idx) => {
+            const logEntry = document.createElement('div');
+            logEntry.className = 'border-b border-stone/30 pb-1.5 last:border-b-0 last:pb-0';
+            
+            const toolTitle = document.createElement('div');
+            toolTitle.className = 'text-bronze font-bold';
+            toolTitle.textContent = `[Tool Call ${idx + 1}] Executing '${logItem.tool}'`;
+            
+            const toolArgs = document.createElement('div');
+            toolArgs.className = 'text-ash';
+            toolArgs.textContent = `Args: ${JSON.stringify(logItem.args)}`;
+
+            logEntry.appendChild(toolTitle);
+            logEntry.appendChild(toolArgs);
+            logContent.appendChild(logEntry);
+          });
+          
+          logAccordion.appendChild(logContent);
+          bubbleDiv.appendChild(logAccordion);
+        }
+      }
+
+      messageDiv.appendChild(nameLabel);
+      messageDiv.appendChild(bubbleDiv);
+      messagesContainer.appendChild(messageDiv);
+      
+      // Auto scroll
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    // Reset Session
+    function clearHistory() {
+      chatHistory = [];
+      document.getElementById('chat-count').textContent = '0 tin nhắn';
+      
+      const messagesContainer = document.getElementById('chat-messages');
+      messagesContainer.innerHTML = '';
+      
+      // Welcoming card
+      const welcomeCard = document.createElement('div');
+      welcomeCard.className = 'bg-parchment/50 border border-stone/50 rounded-sm p-5 text-center max-w-sm mx-auto my-6 fade-in';
+      welcomeCard.innerHTML = `
+        <span class="text-gold text-lg block mb-2">✦</span>
+        <h3 class="font-display text-xl font-semibold mb-2">Hệ Thống Trợ Lý GeekBrain</h3>
+        <p class="text-xs text-ash leading-relaxed">
+          Đã xóa bộ nhớ lịch sử hội thoại. Bạn có thể bắt đầu phiên hỏi đáp mới với RAG và SQL Database.
+        </p>
+      `;
+      messagesContainer.appendChild(welcomeCard);
+      showToast('Đã xóa lịch sử!');
+    }
+
+    // Poll status and metrics of services
+    async function pollServices() {
+      const container = document.getElementById('services-container');
+      
+      try {
+        const response = await fetch(`${API_BASE}/api/services`);
+        if (!response.ok) {
+          throw new Error('Không thể fetch dữ liệu dịch vụ');
+        }
+
+        const data = await response.json();
+        
+        if (data.error) {
+          container.innerHTML = `
+            <div class="p-4 bg-lacquer/5 border border-lacquer rounded-sm text-center">
+              <span class="text-lacquer font-bold block mb-1">CẢNH BÁO KẾT NỐI</span>
+              <p class="text-xs text-ash">${data.error}</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Render Service Cards
+        container.innerHTML = '';
+        Object.entries(data).forEach(([name, svc]) => {
+          const card = document.createElement('div');
+          card.className = 'bg-cream border border-stone p-4 rounded-sm transition-all duration-300 hover:shadow-hover hover:-translate-y-[2px]';
+          
+          // Status styling
+          let statusBadgeClass = 'bg-stone/20 text-ash border border-stone/40';
+          let statusLabel = svc.status ? svc.status.toUpperCase() : 'UNKNOWN';
+          
+          if (svc.status === 'online' || svc.status === 'healthy') {
+            statusBadgeClass = 'bg-stone text-cream';
+          } else if (svc.status === 'alert' || svc.status === 'warning') {
+            statusBadgeClass = 'bg-gold/20 text-gold border border-gold/50';
+          } else if (svc.status === 'offline' || svc.status === 'error') {
+            statusBadgeClass = 'bg-lacquer text-cream';
+          }
+
+          // Alerts display
+          let alertsHtml = '';
+          if (svc.alerts && svc.alerts.length > 0) {
+            alertsHtml = `
+              <div class="mt-2.5 p-1.5 bg-lacquer/5 border border-lacquer/20 rounded-xs">
+                <span class="text-[9px] font-bold text-lacquer uppercase tracking-wider block">CẢNH BÁO ĐANG HOẠT ĐỘNG:</span>
+                <span class="text-[10px] text-ash">${svc.alerts.join(', ')}</span>
+              </div>
+            `;
+          }
+
+          // Render metrics list
+          let metricsHtml = '<span class="text-xs text-ash italic">Không có chỉ số live</span>';
+          if (svc.metrics && Object.keys(svc.metrics).length > 0 && svc.status !== 'error') {
+            metricsHtml = `
+              <div class="grid grid-cols-2 gap-x-4 gap-y-2 mt-3 text-xs border-t border-stone/20 pt-2.5">
+                <div class="flex justify-between">
+                  <span class="text-ash">P99 Latency:</span>
+                  <span class="font-medium text-ink">${svc.metrics.latency_p99 || 0}ms</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-ash">Error Rate:</span>
+                  <span class="font-medium text-ink">${(svc.metrics.error_rate || 0).toFixed(2)}%</span>
+                </div>
+                <div class="flex justify-between col-span-2">
+                  <span class="text-ash">Tải CPU / RAM:</span>
+                  <span class="font-medium text-ink">${(svc.metrics.cpu || 0).toFixed(1)}% / ${(svc.metrics.memory || 0).toFixed(1)}%</span>
+                </div>
+              </div>
+            `;
+          }
+
+          card.innerHTML = `
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-display font-semibold text-lg text-charcoal">${name}</span>
+              <span class="text-[9px] font-semibold px-2 py-0.5 rounded-xs uppercase tracking-wider ${statusBadgeClass}">
+                ${statusLabel}
+              </span>
+            </div>
+            <div class="flex justify-between text-[10px] text-ash">
+              <span>Uptime 24h:</span>
+              <span class="font-semibold text-bronze">${(svc.uptime_24h || 100).toFixed(2)}%</span>
+            </div>
+            ${alertsHtml}
+            ${metricsHtml}
+          `;
+          
+          container.appendChild(card);
+        });
+
+      } catch (err) {
+        container.innerHTML = `
+          <div class="p-4 bg-lacquer/5 border border-lacquer rounded-sm text-center">
+            <span class="text-lacquer font-bold block mb-1">LỖI KẾT NỐI</span>
+            <p class="text-xs text-ash">Không thể tải thông tin dịch vụ live. Hãy đảm bảo uvicorn app backend đang chạy ở cổng 5000.</p>
+          </div>
+        `;
+      }
+    }
+
+    // Boot
+    pollServices();
+    // Refresh services dashboard every 10 seconds
+    setInterval(pollServices, 10000);
+  </script>
+</body>
+</html>
